@@ -4,9 +4,9 @@ import pandas as pd
 rng = np.random.default_rng(42)
 N = 1000
 
-creadit_score = rng.normal(680, 70, N).clip(300, 850)
-print(creadit_score[:10])
-print(creadit_score.min(), creadit_score.max())
+credit_score = rng.normal(680, 70, N).clip(300, 850)
+print(credit_score[:10])
+print(credit_score.min(), credit_score.max())
 
 employment_years = rng.exponential(5, N).clip(0, 35)
 print(employment_years[:10])
@@ -40,13 +40,14 @@ def sigmoid(x):
     return 1 / (1 + np.exp(-x))
 
 z = (
-    -6.0
-    -0.020 * (creadit_score - 680)
-    +0.055 * (dti - 34)
-    +0.035 * (ltv - 40)
-    +1.4 * has_bankruptcy
-    +0.35 * employment_years
-    +rng.normal(0, 0.6, N)
+    -4.0
+    - 0.035 * (credit_score - 680)
+    + 0.08 * (dti - 34)
+    + 0.05 * (ltv - 70)
+    + 1.8 * has_bankruptcy
+    + 0.5 * num_late_payments_2y
+    - 0.06 * employment_years
+    + rng.normal(0, 0.3, N)
 )
 p_default = sigmoid(z)
 default = rng.binomial(1, p_default)
@@ -55,7 +56,7 @@ print("Default rate:", default.mean())
 
 if __name__ == "__main__":
     df = pd.DataFrame({
-        "credit_score": creadit_score.round(0).astype(int),
+        "credit_score": credit_score.round(0).astype(int),
         "annual_income": annual_income.round(0).astype(int),
         "loan_amount": loan_amount.round(0).astype(int),
         "dti": dti.round(1),
